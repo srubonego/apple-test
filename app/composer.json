@@ -18,7 +18,9 @@
         "yiisoft/yii2": "~2.0.45",
         "yiisoft/yii2-bootstrap5": "~2.0.2",
         "yiisoft/yii2-symfonymailer": "~2.0.3",
-        "yidas/yii2-bower-asset": "~2.0.5"
+        "yidas/yii2-bower-asset": "~2.0.5",
+        "bower-asset/bootstrap": "^3.3",
+        "npm-asset/jquery": "^2.2"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",
@@ -46,6 +48,9 @@
         "process-timeout": 1800,
         "fxp-asset": {
             "enabled": false
+        },
+        "audit": {
+            "block-insecure": false
         }
     },
     "repositories": [

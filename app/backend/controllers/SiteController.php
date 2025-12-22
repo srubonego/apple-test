@@ -8,6 +8,8 @@ use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
 use yii\web\Controller;
 use yii\web\Response;
+use app\models\Apples;
+use yii\helpers\Url;
 
 /**
  * Site controller
@@ -28,7 +30,7 @@ class SiteController extends Controller
                         'allow' => true,
                     ],
                     [
-                        'actions' => ['logout', 'index'],
+                        'actions' => ['logout', 'index', 'apples', 'eat', 'drop'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -55,6 +57,7 @@ class SiteController extends Controller
         ];
     }
 
+
     /**
      * Displays homepage.
      *
@@ -63,6 +66,30 @@ class SiteController extends Controller
     public function actionIndex()
     {
         return $this->render('index');
+    }
+
+    /**
+     * Displays apples page.
+     *
+     * @return string
+     */
+    public function actionApples()
+    {
+        //сделал для разнообразия не аяксом
+        if (isset($_GET['add-new'])) {
+            $rand = mt_rand(1, 3);
+            for ($i = 1; $i <= $rand; $i++) {
+                $apple = new Apples();
+                $apple->save();
+            }
+            $this->response->redirect(Url::to(['site/apples']));
+        }
+
+        $apples = Apples::find()
+            ->where(['<>', 'status', 'eaten'])
+            ->all();
+
+        return $this->render('apples', compact('apples'));
     }
 
     /**
@@ -100,5 +127,46 @@ class SiteController extends Controller
         Yii::$app->user->logout();
 
         return $this->goHome();
+    }
+
+    public function actionEat()
+    {
+        if (Yii::$app->request->isAjax) {
+            $data = Yii::$app->request->get();
+            $id = (int) $data['id'] ?? 0;
+            $bite = (int) $data['bite'] ?? 0;
+
+            $apple = Apples::find()
+                ->where(['id' => $id])
+                ->one();
+
+            $apple->eat($bite);
+
+            \Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+            return [
+                'status' => $apple->status,
+                'hitpoints' => $apple->hitpoints,
+            ];
+        }
+    }
+
+    public function actionDrop()
+    {
+        if (Yii::$app->request->isAjax) {
+            $data = Yii::$app->request->get();
+            $id = (int) $data['id'] ?? 0;
+
+            $apple = Apples::find()
+                ->where(['id' => $id])
+                ->one();
+
+            $apple->fallToGround();
+
+            \Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+            return [
+                'status' => $apple->status,
+                'dropped_at' => date('d.m.Y H:i:s', $apple->dropped_at)
+            ];
+        }
     }
 }
